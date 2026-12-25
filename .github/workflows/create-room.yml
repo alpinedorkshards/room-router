@@ -1,0 +1,35 @@
+name: Bonk Room Creator
+
+on:
+  repository_dispatch:
+    types:
+      - bonk-room-create
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm install bonktools
+
+      - run: node bot.mjs
+        env:
+          REQUEST_ID: ${{ github.event.client_payload.id }}
+          ROOM_NAME: ${{ github.event.client_payload.roomName }}
+          ROOM_PASSWORD: ${{ github.event.client_payload.password }}
+          MAX_PLAYERS: ${{ github.event.client_payload.maxPlayers }}
+          MIN_LEVEL: ${{ github.event.client_payload.minLevel }}
+          MAX_LEVEL: ${{ github.event.client_payload.maxLevel }}
+          HIDDEN: ${{ github.event.client_payload.hidden }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_SECRET: ${{ secrets.WORKER_SECRET }}
